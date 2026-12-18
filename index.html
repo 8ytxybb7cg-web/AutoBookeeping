@@ -162,7 +162,7 @@ select{appearance:none;border:1px solid var(--border);background:var(--surface);
 
   <section class="view" id="view-records"><section class="card"><div class="section-head"><h3 id="records-title">本月記錄</h3><span id="records-count"></span></div><div id="records-list"></div></section></section>
   <section class="view" id="view-channels"><section class="card"><div class="section-head"><h3>付款渠道</h3><span>按備註分組</span></div><div id="channels-list"></div></section></section>
-  <section class="view" id="view-categories"><section class="card"><div class="section-head"><h3>分類分析</h3><span>支出佔比</span></div><div id="categories-list"></div></section></section>
+  <section class="view" id="view-categories"><section class="card"><div class="section-head"><h3>分類分析</h3><span>支出／收入分開計</span></div><div id="categories-list"></div></section></section>
 
   <button class="change-sheet" onclick="App.changeSheet()">更換 Google Sheet 連結</button>
 </main>
@@ -336,10 +336,16 @@ const App={
   },
   renderGroups(rows,key,id){
     const map={};
-    rows.forEach(r=>{const k=(key==='note'&&!String(r[key]||'').trim())?'現金':(r[key]||'未分類');map[k]??={expense:0,income:0,count:0};map[k].count++;if(r.amount<0)map[k].expense+=-r.amount;else map[k].income+=r.amount;});
-    const list=Object.entries(map).sort((a,b)=>b[1].expense-a[1].expense);
-    const max=Math.max(...list.map(x=>x[1].expense),0);
-    document.getElementById(id).innerHTML=list.length?list.map(([name,v])=>`<div class="rank-row"><div class="rank-top"><div>${this.esc(name)}<small>${v.count} 筆${v.income?` · 收入 ${this.money(v.income)}`:''}</small></div><strong class="mono">${this.money(v.expense)}</strong></div><div class="meter"><i style="width:${max?v.expense/max*100:0}%"></i></div></div>`).join(''):'<div class="empty">呢個月未有記錄。</div>';
+    rows.forEach(r=>{const k=(key==='note'&&!String(r[key]||'').trim())?'現金':(r[key]||'未分類');map[k]??={expense:0,income:0,expenseCount:0,incomeCount:0};if(r.amount<0){map[k].expense+=-r.amount;map[k].expenseCount++;}else if(r.amount>0){map[k].income+=r.amount;map[k].incomeCount++;}});
+    const noun=id==='categories-list'?'分類':'渠道';
+    const section=(title,field,countField,sign,cls)=>{
+      const list=Object.entries(map).filter(([,v])=>v[field]>0).sort((a,b)=>b[1][field]-a[1][field]);
+      if(!list.length)return '';
+      const max=Math.max(...list.map(x=>x[1][field]),0);
+      return `<div class="group-title">${title}</div>`+list.map(([name,v])=>`<div class="rank-row"><div class="rank-top"><div>${this.esc(name)}<small>${v[countField]} 筆</small></div><strong class="mono ${cls}">${sign}${this.money(v[field])}</strong></div><div class="meter"><i style="width:${max?v[field]/max*100:0}%"></i></div></div>`).join('');
+    };
+    const html=section(`支出${noun}`,'expense','expenseCount','','')+section(`收入${noun}`,'income','incomeCount','+','pos income-target');
+    document.getElementById(id).innerHTML=html||'<div class="empty">呢段期間未有記錄。</div>';
   },
   fitNumbers(){
     ['month-expense','month-income','month-balance'].forEach(id=>{const el=document.getElementById(id);el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&size>15){size-=1;el.style.fontSize=size+'px';}});
