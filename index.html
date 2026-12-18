@@ -326,7 +326,7 @@ const App={
     document.getElementById('day-detail').innerHTML=`<h4>${m} 月 ${d} 日 · HK${this.money(expense)}</h4>`+(list.length?list.map(r=>this.txHtml(r)).join(''):'<div class="empty">呢日冇記錄。</div>');
   },
   txHtml(r){
-    return `<div class="tx"><div>${this.esc(r.type)} · ${this.esc(r.detail||'未分類')}<small>${this.esc(r.note||'現金')}</small></div><div class="tx-amount mono ${r.amount>0?'pos':'neg'}">${r.amount>0?'+':''}${this.money(r.amount)}</div></div>`;
+    return `<div class="tx"><div>${this.esc(r.type)}${r.detail&&String(r.detail).trim()?' · '+this.esc(String(r.detail).trim()):''}<small>${this.esc(r.note||'現金')}</small></div><div class="tx-amount mono ${r.amount>0?'pos':'neg'}">${r.amount>0?'+':''}${this.money(r.amount)}</div></div>`;
   },
   renderRecords(rows){
     const el=document.getElementById('records-list');
