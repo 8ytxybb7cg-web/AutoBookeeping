@@ -113,7 +113,6 @@ select{appearance:none;border:1px solid var(--border);background:var(--surface);
   <div class="brand"><div class="brand-mark">▦</div><div><strong>自動記帳</strong><span>收支分析</span></div></div>
   <div class="actions">
     <button class="pill soft" id="hide-amounts" onclick="App.toggleAmounts()">隱藏金額</button>
-    <button class="pill soft" id="hide-income" onclick="App.toggleIncome()">隱藏收入</button>
     <button class="pill" onclick="App.refresh()">↻ 更新</button>
   </div>
 </header>
@@ -145,8 +144,8 @@ select{appearance:none;border:1px solid var(--border);background:var(--surface);
       <div class="hero-meta"><span id="tx-count">0 筆記錄</span><span>每 60 秒自動更新</span></div>
     </section>
     <div class="stat-grid">
-      <div class="stat"><div class="stat-icon">↙</div><div class="stat-label" id="income-label">本月收入</div><div class="stat-value mono income-target" id="month-income">$0.00</div><div class="stat-note">可用右上角隱藏金額</div></div>
-      <div class="stat"><div class="stat-icon">≈</div><div class="stat-label" id="balance-label">本月收支結餘</div><div class="stat-value mono income-target" id="month-balance">$0.00</div><div class="stat-note">收入 − 支出</div></div>
+      <div class="stat"><div class="stat-icon">↙</div><div class="stat-label" id="income-label">本月收入</div><div class="stat-value mono" id="month-income">$0.00</div><div class="stat-note">可用右上角「隱藏金額」遮住</div></div>
+      <div class="stat"><div class="stat-icon">≈</div><div class="stat-label" id="balance-label">本月收支結餘</div><div class="stat-value mono" id="month-balance">$0.00</div><div class="stat-note">收入 − 支出</div></div>
     </div>
     <section class="card">
       <div class="section-head"><div><div class="section-kicker" id="daily-kicker">Daily spending</div><h3 id="daily-title">邊日用錢最多？</h3></div><span>HKD · 按柱查看</span></div>
@@ -177,7 +176,7 @@ select{appearance:none;border:1px solid var(--border);background:var(--surface);
 
 <script>
 const App={
-  rows:[],month:'',selectedDay:null,hideIncome:false,hideAmounts:false,demo:false,timer:null,
+  rows:[],month:'',selectedDay:null,hideAmounts:false,demo:false,timer:null,
   init(){
     Intro.start();
     const id=localStorage.getItem('ab_sheet_id');
@@ -260,7 +259,7 @@ const App={
     document.getElementById('records-title').innerText=all?'全部記錄':'本月記錄';
     document.getElementById('records-count').innerText=rows.length+' 筆';
     this.renderDaily(rows);this.renderRecords(rows);this.renderGroups(rows,'note','channels-list');this.renderGroups(rows,'type','categories-list');
-    this.applyIncomeVisibility();requestAnimationFrame(()=>this.fitNumbers());
+    requestAnimationFrame(()=>this.fitNumbers());
   },
   renderDaily(rows){
     if(this.month==='all')return this.renderMonthly(rows);
@@ -345,18 +344,13 @@ const App={
       const max=Math.max(...list.map(x=>x[1][field]),0);
       return `<div class="group-title">${title}</div>`+list.map(([name,v])=>`<div class="rank-row"><div class="rank-top"><div>${this.esc(name)}<small>${v[countField]} 筆</small></div><strong class="mono ${cls}">${sign}${this.money(v[field])}</strong></div><div class="meter"><i style="width:${max?v[field]/max*100:0}%"></i></div></div>`).join('');
     };
-    const html=section(`支出${noun}`,'expense','expenseCount','','')+section(`收入${noun}`,'income','incomeCount','+','pos income-target');
+    const html=section(`支出${noun}`,'expense','expenseCount','','')+section(`收入${noun}`,'income','incomeCount','+','pos');
     document.getElementById(id).innerHTML=html||'<div class="empty">呢段期間未有記錄。</div>';
   },
   fitNumbers(){
     ['month-expense','month-income','month-balance'].forEach(id=>{const el=document.getElementById(id);el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&size>15){size-=1;el.style.fontSize=size+'px';}});
   },
-  toggleIncome(){this.hideIncome=!this.hideIncome;this.applyIncomeVisibility();},
   toggleAmounts(){this.hideAmounts=!this.hideAmounts;document.getElementById('hide-amounts').innerText=this.hideAmounts?'顯示金額':'隱藏金額';this.render();},
-  applyIncomeVisibility(){
-    document.querySelectorAll('.income-target').forEach(el=>el.classList.toggle('blur',this.hideIncome));
-    document.getElementById('hide-income').innerText=this.hideIncome?'顯示收入':'隱藏收入';
-  },
   setView(view){
     document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));
     document.querySelectorAll('.nav-btn').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
