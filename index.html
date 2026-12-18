@@ -209,7 +209,7 @@ const App={
     this.rows=(table.rows||[]).map(r=>{
       const c=r.c||[];const date=this.parseDate(c[iDate]);const amount=parseFloat(c[iAmt]?.v);
       if(!date||!isFinite(amount))return null;
-      return{date,amount,type:String(c[iType]?.v||'未分類'),detail:String(c[iDetail]?.v||''),note:String(c[iNote]?.v||'未註明')};
+      return{date,amount,type:String(c[iType]?.v||'未分類'),detail:String(c[iDetail]?.v||''),note:String(c[iNote]?.v||'').trim()||'現金'};
     }).filter(Boolean).sort((a,b)=>a.date-b.date);
     this.afterLoad();
   },
@@ -323,21 +323,20 @@ const App={
     const list=rows.filter(r=>r.date.getDate()===d).sort((a,b)=>a.date-b.date);
     const expense=-list.filter(r=>r.amount<0).reduce((s,r)=>s+r.amount,0);
     const[y,m]=this.month.split('-').map(Number);
-    document.getElementById('day-detail').innerHTML=`<h4>${m} 月 ${d} 日 · HK${this.money(expense)}</h4>`+(list.length?list.map(r=>this.txHtml(r,true)).join(''):'<div class="empty">呢日冇記錄。</div>');
+    document.getElementById('day-detail').innerHTML=`<h4>${m} 月 ${d} 日 · HK${this.money(expense)}</h4>`+(list.length?list.map(r=>this.txHtml(r)).join(''):'<div class="empty">呢日冇記錄。</div>');
   },
-  txHtml(r,withTime=false){
-    const time=withTime?r.date.toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',hour12:false})+' · ':'';
-    return `<div class="tx"><div>${time}${this.esc(r.type)} · ${this.esc(r.detail||'未分類')}<small>${this.esc(r.note)}</small></div><div class="tx-amount mono ${r.amount>0?'pos':'neg'}">${r.amount>0?'+':''}${this.money(r.amount)}</div></div>`;
+  txHtml(r){
+    return `<div class="tx"><div>${this.esc(r.type)} · ${this.esc(r.detail||'未分類')}<small>${this.esc(r.note||'現金')}</small></div><div class="tx-amount mono ${r.amount>0?'pos':'neg'}">${r.amount>0?'+':''}${this.money(r.amount)}</div></div>`;
   },
   renderRecords(rows){
     const el=document.getElementById('records-list');
     if(!rows.length){el.innerHTML='<div class="empty">呢個月未有記錄。</div>';return;}
     const groups={};rows.slice().sort((a,b)=>b.date-a.date).forEach(r=>{const k=this.month==='all'?`${r.date.getFullYear()} 年 ${r.date.getMonth()+1} 月 ${r.date.getDate()} 日`:`${r.date.getDate()} 日`;const sortKey=r.date.getFullYear()*10000+(r.date.getMonth()+1)*100+r.date.getDate();(groups[k]??={sortKey,items:[]}).items.push(r);});
-    el.innerHTML=Object.entries(groups).sort((a,b)=>b[1].sortKey-a[1].sortKey).map(([d,g])=>`<div class="group-title">${d}</div>`+g.items.map(r=>this.txHtml(r,true)).join('')).join('');
+    el.innerHTML=Object.entries(groups).sort((a,b)=>b[1].sortKey-a[1].sortKey).map(([d,g])=>`<div class="group-title">${d}</div>`+g.items.map(r=>this.txHtml(r)).join('')).join('');
   },
   renderGroups(rows,key,id){
     const map={};
-    rows.forEach(r=>{const k=r[key]||'未註明';map[k]??={expense:0,income:0,count:0};map[k].count++;if(r.amount<0)map[k].expense+=-r.amount;else map[k].income+=r.amount;});
+    rows.forEach(r=>{const k=(key==='note'&&!String(r[key]||'').trim())?'現金':(r[key]||'未分類');map[k]??={expense:0,income:0,count:0};map[k].count++;if(r.amount<0)map[k].expense+=-r.amount;else map[k].income+=r.amount;});
     const list=Object.entries(map).sort((a,b)=>b[1].expense-a[1].expense);
     const max=Math.max(...list.map(x=>x[1].expense),0);
     document.getElementById(id).innerHTML=list.length?list.map(([name,v])=>`<div class="rank-row"><div class="rank-top"><div>${this.esc(name)}<small>${v.count} 筆${v.income?` · 收入 ${this.money(v.income)}`:''}</small></div><strong class="mono">${this.money(v.expense)}</strong></div><div class="meter"><i style="width:${max?v.expense/max*100:0}%"></i></div></div>`).join(''):'<div class="empty">呢個月未有記錄。</div>';
