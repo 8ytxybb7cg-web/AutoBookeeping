@@ -112,6 +112,7 @@ select{appearance:none;border:1px solid var(--border);background:var(--surface);
 <header class="topbar">
   <div class="brand"><div class="brand-mark">▦</div><div><strong>自動記帳</strong><span>收支分析</span></div></div>
   <div class="actions">
+    <button class="pill soft" id="hide-amounts" onclick="App.toggleAmounts()">隱藏金額</button>
     <button class="pill soft" id="hide-income" onclick="App.toggleIncome()">隱藏收入</button>
     <button class="pill" onclick="App.refresh()">↻ 更新</button>
   </div>
@@ -176,7 +177,7 @@ select{appearance:none;border:1px solid var(--border);background:var(--surface);
 
 <script>
 const App={
-  rows:[],month:'',selectedDay:null,hideIncome:false,demo:false,timer:null,
+  rows:[],month:'',selectedDay:null,hideIncome:false,hideAmounts:false,demo:false,timer:null,
   init(){
     Intro.start();
     const id=localStorage.getItem('ab_sheet_id');
@@ -242,7 +243,7 @@ const App={
   monthLabel(k){const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});},
   setMonth(k){this.month=k;this.selectedDay=null;this.render();},
   monthRows(){return this.month==='all'?this.rows:this.rows.filter(r=>this.monthKey(r.date)===this.month);},
-  money(v){return (v<0?'-$':'$')+Math.abs(v).toLocaleString('en-HK',{minimumFractionDigits:2,maximumFractionDigits:2});},
+  money(v){if(this.hideAmounts)return '***';return (v<0?'-$':'$')+Math.abs(v).toLocaleString('en-HK',{minimumFractionDigits:2,maximumFractionDigits:2});},
   esc(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));},
   render(){
     const rows=this.monthRows();
@@ -351,6 +352,7 @@ const App={
     ['month-expense','month-income','month-balance'].forEach(id=>{const el=document.getElementById(id);el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&size>15){size-=1;el.style.fontSize=size+'px';}});
   },
   toggleIncome(){this.hideIncome=!this.hideIncome;this.applyIncomeVisibility();},
+  toggleAmounts(){this.hideAmounts=!this.hideAmounts;document.getElementById('hide-amounts').innerText=this.hideAmounts?'顯示金額':'隱藏金額';this.render();},
   applyIncomeVisibility(){
     document.querySelectorAll('.income-target').forEach(el=>el.classList.toggle('blur',this.hideIncome));
     document.getElementById('hide-income').innerText=this.hideIncome?'顯示收入':'隱藏收入';
