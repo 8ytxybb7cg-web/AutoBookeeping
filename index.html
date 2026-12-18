@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>我的記帳簿</title>
+<title>自動記帳</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -104,13 +104,13 @@ select{appearance:none;border:1px solid var(--border);background:var(--surface);
 <body>
 <div class="ambient"></div>
 <div id="intro"><div class="intro-box">
-  <div class="intro-title">我的記帳簿</div>
+  <div class="intro-title">自動記帳</div>
   <div class="intro-status" id="intro-status">整理每一筆收支中</div>
   <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
 </div></div>
 
 <header class="topbar">
-  <div class="brand"><div class="brand-mark">▦</div><div><strong>我的記帳簿</strong><span>收支分析</span></div></div>
+  <div class="brand"><div class="brand-mark">▦</div><div><strong>自動記帳</strong><span>收支分析</span></div></div>
   <div class="actions">
     <button class="pill soft" id="hide-income" onclick="App.toggleIncome()">隱藏收入</button>
     <button class="pill" onclick="App.refresh()">↻ 更新</button>
@@ -130,37 +130,37 @@ select{appearance:none;border:1px solid var(--border);background:var(--surface);
 
   <p class="kicker">把每一筆，記清楚。</p>
   <div class="title-row">
-    <h1>我的收支總覽</h1>
+    <h1>收支總覽</h1>
     <div class="month-box"><label>查看月份</label><select id="month-select" onchange="App.setMonth(this.value)"></select></div>
   </div>
   <div class="status-row"><span><span class="dot"></span><span id="conn-status">未連接</span></span><span id="read-status"></span></div>
 
   <section class="view active" id="view-overview">
     <section class="hero">
-      <div class="hero-label">本月支出</div>
+      <div class="hero-label" id="hero-label">本月支出</div>
       <div class="hero-amount mono" id="month-expense">$0.00</div>
       <p class="hero-note" id="expense-note">已記錄消費 · HKD</p>
       <div class="hero-divider"></div>
       <div class="hero-meta"><span id="tx-count">0 筆記錄</span><span>每 60 秒自動更新</span></div>
     </section>
     <div class="stat-grid">
-      <div class="stat"><div class="stat-icon">↙</div><div class="stat-label">本月收入</div><div class="stat-value mono income-target" id="month-income">$0.00</div><div class="stat-note">可用右上角隱藏金額</div></div>
-      <div class="stat"><div class="stat-icon">≈</div><div class="stat-label">本月收支結餘</div><div class="stat-value mono income-target" id="month-balance">$0.00</div><div class="stat-note">收入 − 支出</div></div>
+      <div class="stat"><div class="stat-icon">↙</div><div class="stat-label" id="income-label">本月收入</div><div class="stat-value mono income-target" id="month-income">$0.00</div><div class="stat-note">可用右上角隱藏金額</div></div>
+      <div class="stat"><div class="stat-icon">≈</div><div class="stat-label" id="balance-label">本月收支結餘</div><div class="stat-value mono income-target" id="month-balance">$0.00</div><div class="stat-note">收入 − 支出</div></div>
     </div>
     <section class="card">
-      <div class="section-head"><div><div class="section-kicker">Daily spending</div><h3>邊日用錢最多？</h3></div><span>HKD · 按柱查看</span></div>
+      <div class="section-head"><div><div class="section-kicker" id="daily-kicker">Daily spending</div><h3 id="daily-title">邊日用錢最多？</h3></div><span>HKD · 按柱查看</span></div>
       <div class="daily-stats">
-        <div><label>最高消費日</label><strong id="max-day">—</strong></div>
-        <div><label>有消費日數</label><strong id="spend-days">0 日</strong></div>
+        <div><label id="max-label">最高消費日</label><strong id="max-day">—</strong></div>
+        <div><label id="count-label">有消費日數</label><strong id="spend-days">0 日</strong></div>
       </div>
       <div class="chart" id="daily-chart"></div>
-      <div class="chart-labels"><span>1 日</span><span>8 日</span><span>15 日</span><span>22 日</span><span id="last-day-label">31 日</span></div>
+      <div class="chart-labels" id="chart-labels"><span>1 日</span><span>8 日</span><span>15 日</span><span>22 日</span><span>31 日</span></div>
       <div class="chips" id="top-days"></div>
       <div class="day-detail" id="day-detail"><div class="empty">撳上面任何一條柱，睇嗰日嘅記錄。</div></div>
     </section>
   </section>
 
-  <section class="view" id="view-records"><section class="card"><div class="section-head"><h3>本月記錄</h3><span id="records-count"></span></div><div id="records-list"></div></section></section>
+  <section class="view" id="view-records"><section class="card"><div class="section-head"><h3 id="records-title">本月記錄</h3><span id="records-count"></span></div><div id="records-list"></div></section></section>
   <section class="view" id="view-channels"><section class="card"><div class="section-head"><h3>付款渠道</h3><span>按備註分組</span></div><div id="channels-list"></div></section></section>
   <section class="view" id="view-categories"><section class="card"><div class="section-head"><h3>分類分析</h3><span>支出佔比</span></div><div id="categories-list"></div></section></section>
 
@@ -232,7 +232,7 @@ const App={
   afterLoad(){
     const months=[...new Set(this.rows.map(r=>this.monthKey(r.date)))].sort().reverse();
     const sel=document.getElementById('month-select');
-    sel.innerHTML=months.map(k=>`<option value="${k}">${this.monthLabel(k)}</option>`).join('');
+    sel.innerHTML=`<option value="all">全部記錄</option>`+months.map(k=>`<option value="${k}">${this.monthLabel(k)}</option>`).join('');
     const current=this.monthKey(new Date());
     this.month=months.includes(current)?current:(months[0]||current);sel.value=this.month;
     document.getElementById('read-status').innerText='成功讀取 '+new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+'（香港）';
@@ -241,7 +241,7 @@ const App={
   monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');},
   monthLabel(k){const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});},
   setMonth(k){this.month=k;this.selectedDay=null;this.render();},
-  monthRows(){return this.rows.filter(r=>this.monthKey(r.date)===this.month);},
+  monthRows(){return this.month==='all'?this.rows:this.rows.filter(r=>this.monthKey(r.date)===this.month);},
   money(v){return (v<0?'-$':'$')+Math.abs(v).toLocaleString('en-HK',{minimumFractionDigits:2,maximumFractionDigits:2});},
   esc(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));},
   render(){
@@ -252,13 +252,23 @@ const App={
     document.getElementById('month-income').innerText=this.money(income);
     document.getElementById('month-balance').innerText=this.money(income-expense);
     document.getElementById('tx-count').innerText=rows.length+' 筆記錄';
+    const all=this.month==='all';
+    document.getElementById('hero-label').innerText=all?'全部支出':'本月支出';
+    document.getElementById('income-label').innerText=all?'全部收入':'本月收入';
+    document.getElementById('balance-label').innerText=all?'全部收支結餘':'本月收支結餘';
+    document.getElementById('records-title').innerText=all?'全部記錄':'本月記錄';
     document.getElementById('records-count').innerText=rows.length+' 筆';
     this.renderDaily(rows);this.renderRecords(rows);this.renderGroups(rows,'note','channels-list');this.renderGroups(rows,'type','categories-list');
     this.applyIncomeVisibility();requestAnimationFrame(()=>this.fitNumbers());
   },
   renderDaily(rows){
+    if(this.month==='all')return this.renderMonthly(rows);
+    document.getElementById('daily-kicker').innerText='Daily spending';
+    document.getElementById('daily-title').innerText='邊日用錢最多？';
+    document.getElementById('max-label').innerText='最高消費日';
+    document.getElementById('count-label').innerText='有消費日數';
     const[y,m]=this.month.split('-').map(Number);const days=new Date(y,m,0).getDate();
-    document.getElementById('last-day-label').innerText=days+' 日';
+    document.getElementById('chart-labels').innerHTML=`<span>1 日</span><span>8 日</span><span>15 日</span><span>22 日</span><span>${days} 日</span>`;
     const totals=Array(days+1).fill(0);
     rows.filter(r=>r.amount<0).forEach(r=>totals[r.date.getDate()]+=-r.amount);
     const max=Math.max(...totals.slice(1),0);const maxDay=totals.indexOf(max);
@@ -270,7 +280,43 @@ const App={
     }).join('');
     const top=totals.slice(1).map((v,i)=>({d:i+1,v})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
     document.getElementById('top-days').innerHTML=top.map((x,i)=>`<button class="chip" onclick="App.selectDay(${x.d})">#${i+1} · ${x.d} 日 ${this.money(x.v)}</button>`).join('');
-    if(this.selectedDay)this.showDay(this.selectedDay,rows);
+    if(typeof this.selectedDay==='number')this.showDay(this.selectedDay,rows);
+    else document.getElementById('day-detail').innerHTML='<div class="empty">撳上面任何一條柱，睇嗰日嘅記錄。</div>';
+  },
+  renderMonthly(rows){
+    document.getElementById('daily-kicker').innerText='Monthly spending';
+    document.getElementById('daily-title').innerText='邊個月用錢最多？';
+    document.getElementById('max-label').innerText='最高消費月';
+    document.getElementById('count-label').innerText='有消費月數';
+    const map={};
+    rows.filter(r=>r.amount<0).forEach(r=>{const k=this.monthKey(r.date);map[k]=(map[k]||0)-r.amount;});
+    const months=Object.keys(map).sort();
+    const max=Math.max(...months.map(k=>map[k]),0);
+    const maxMonth=months.find(k=>map[k]===max);
+    document.getElementById('max-day').innerText=max?`${this.monthLabel(maxMonth)} · ${this.money(max)}`:'—';
+    document.getElementById('spend-days').innerText=months.length+' 個月';
+    document.getElementById('daily-chart').innerHTML=months.map(k=>{
+      const h=max?Math.max(3,map[k]/max*100):3;
+      return `<div class="bar-wrap" title="${this.monthLabel(k)} ${this.money(map[k])}" onclick="App.selectMonthBar('${k}')"><div class="bar ${k===maxMonth&&max?'max':''} ${k===this.selectedDay?'selected':''}" style="height:${h}%"></div></div>`;
+    }).join('')||'<div class="empty">未有支出記錄。</div>';
+    document.getElementById('chart-labels').innerHTML=months.length?`<span>${this.monthLabel(months[0])}</span><span>${this.monthLabel(months[months.length-1])}</span>`:'';
+    const top=months.map(k=>({k,v:map[k]})).sort((a,b)=>b.v-a.v).slice(0,3);
+    document.getElementById('top-days').innerHTML=top.map((x,i)=>`<button class="chip" onclick="App.selectMonthBar('${x.k}')">#${i+1} · ${this.monthLabel(x.k)} ${this.money(x.v)}</button>`).join('');
+    if(typeof this.selectedDay==='string')this.showMonthDetail(this.selectedDay,rows);
+    else document.getElementById('day-detail').innerHTML='<div class="empty">撳上面任何一條柱，睇嗰個月嘅摘要。</div>';
+  },
+  selectMonthBar(k){this.selectedDay=k;this.renderMonthly(this.monthRows());},
+  showMonthDetail(k,rows){
+    const list=rows.filter(r=>this.monthKey(r.date)===k);
+    const expense=-list.filter(r=>r.amount<0).reduce((s,r)=>s+r.amount,0);
+    const income=list.filter(r=>r.amount>0).reduce((s,r)=>s+r.amount,0);
+    const cats={};list.filter(r=>r.amount<0).forEach(r=>cats[r.type]=(cats[r.type]||0)-r.amount);
+    const topCats=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    document.getElementById('day-detail').innerHTML=`<h4>${this.monthLabel(k)} · 支出 HK${this.money(expense)}</h4>
+      <div class="tx"><div>收入</div><div class="tx-amount mono pos">${this.money(income)}</div></div>
+      <div class="tx"><div>結餘</div><div class="tx-amount mono">${this.money(income-expense)}</div></div>
+      <div class="tx"><div>記錄</div><div class="tx-amount mono">${list.length} 筆</div></div>`+
+      topCats.map(([name,v])=>`<div class="tx"><div>${this.esc(name)}</div><div class="tx-amount mono">${this.money(v)}</div></div>`).join('');
   },
   selectDay(d){this.selectedDay=d;this.renderDaily(this.monthRows());},
   showDay(d,rows){
@@ -286,8 +332,8 @@ const App={
   renderRecords(rows){
     const el=document.getElementById('records-list');
     if(!rows.length){el.innerHTML='<div class="empty">呢個月未有記錄。</div>';return;}
-    const groups={};rows.slice().sort((a,b)=>b.date-a.date).forEach(r=>{const k=r.date.getDate();(groups[k]??=[]).push(r);});
-    el.innerHTML=Object.keys(groups).sort((a,b)=>b-a).map(d=>`<div class="group-title">${d} 日</div>`+groups[d].map(r=>this.txHtml(r,true)).join('')).join('');
+    const groups={};rows.slice().sort((a,b)=>b.date-a.date).forEach(r=>{const k=this.month==='all'?`${r.date.getFullYear()} 年 ${r.date.getMonth()+1} 月 ${r.date.getDate()} 日`:`${r.date.getDate()} 日`;const sortKey=r.date.getFullYear()*10000+(r.date.getMonth()+1)*100+r.date.getDate();(groups[k]??={sortKey,items:[]}).items.push(r);});
+    el.innerHTML=Object.entries(groups).sort((a,b)=>b[1].sortKey-a[1].sortKey).map(([d,g])=>`<div class="group-title">${d}</div>`+g.items.map(r=>this.txHtml(r,true)).join('')).join('');
   },
   renderGroups(rows,key,id){
     const map={};
